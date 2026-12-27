@@ -1,0 +1,57 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZARA TELECOM</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#06281f;color:#fff;font:16px 'Hind Siliguri',sans-serif}main{max-width:640px;margin:auto;padding:12px 12px 90px}
+h1{color:#e6c26a;margin:4px 0;letter-spacing:1px}h1 svg{vertical-align:-8px;margin-right:8px}
+.c{background:#fff;color:#06281f;border-radius:12px;padding:12px;margin:8px 0}.w{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w .c{border-bottom:4px solid #c9a24a;font-size:22px;font-weight:700}
+button,input,select,textarea{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid #c9a24a;margin:3px 0;box-sizing:border-box}button{background:#0b5c45;color:#fff;font-weight:600}input,select,textarea{width:100%}nav{display:flex;gap:4px;overflow:auto}nav button{white-space:nowrap}
+#wa{position:fixed;right:14px;bottom:14px;background:#1faa59;color:#fff;padding:12px 18px;border-radius:30px;text-decoration:none}
+</style>
+<main><h1><svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 1l16 16-16 16L1 17z" fill="#e6c26a"/><path d="M11 11h12L11 23h12" stroke="#06281f" stroke-width="3" fill="none"/></svg>ZARA TELECOM</h1><div id="app">লোড হচ্ছে…</div></main>
+<a id="wa" href="https://wa.me/8801410743140?text=Assalamu%20Alaikum%2C%20Zara%20Telecom%20Support">WhatsApp সাপোর্ট</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='YOUR_SUPABASE_URL', KEY='YOUR_SUPABASE_ANON_KEY';
+const app=document.getElementById('app'),$=i=>document.getElementById(i).value.trim();
+if(URL_.startsWith('YOUR'))throw app.textContent='index.html-এ Supabase URL ও anon key বসান।';
+const db=supabase.createClient(URL_,KEY);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const OPS={GP:'গ্রামীণফোন',Robi:'রবি',Airtel:'এয়ারটেল',Banglalink:'বাংলালিংক',Teletalk:'টেলিটক'};
+const CATS={all:'সব প্যাক',net:'ইন্টারনেট',min:'মিনিট',combo:'ইন্টারনেট+মিনিট'};
+const ST={processing:'প্রসেসিং',successful:'সফল',refunded:'ব্যর্থ, টাকা ফেরত',pending:'অপেক্ষমাণ',approved:'অনুমোদিত',rejected:'বাতিল'};
+let user,admin,view='home',list=[],f={type:'drive',op:'GP',cat:'all',q:''},busy=false;
+const q=async p=>{const{data,error}=await p;if(error){alert(error.message);throw error}return data};
+const btn=(t,fn)=>`<button onclick="${fn}">${t}</button>`;
+const inp=(id,t,x='')=>`<input id="${id}" placeholder="${t}" ${x}>`;
+const opt=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+async function once(fn){if(busy)return;busy=true;try{await fn()}finally{busy=false}}
+async function auth(up){const c={email:$('em'),password:$('pw')};const d=await q(up?db.auth.signUp(c):db.auth.signInWithPassword(c));if(!d.session)alert('ইমেইল যাচাই করে লগইন করুন');start()}
+async function start(){user=(await db.auth.getSession()).data.session?.user;if(!user){app.innerHTML=`<div class="c">${inp('em','ইমেইল','type="email"')}${inp('pw','পাসওয়ার্ড','type="password"')}${btn('লগইন','auth()')} ${btn('রেজিস্ট্রেশন','auth(1)')}</div>`;return}admin=await q(db.rpc('is_admin'));go(view)}
+async function go(v){view=v;const w=await q(db.from('wallets').select().eq('user_id',user.id));const bal=k=>w.find(x=>x.kind==k)?.balance??0;
+let h=`<div class="w"><div class="c">মেইন ব্যালেন্স<br>৳${bal('main')}</div><div class="c">ড্রাইভ ব্যালেন্স<br>৳${bal('drive')}</div></div><nav>`+[['home','অফার'],['top','টপ-আপ'],['add','অ্যাড মানি'],['hist','হিস্টোরি'],...(admin?[['adm','অ্যাডমিন']]:[])].map(x=>btn(x[1],`go('${x[0]}')`)).join('')+btn('লগআউট','db.auth.signOut().then(start)')+'</nav>';
+if(v=='home'){list=await q(db.from('catalog').select().order('sell_price'));h+=`<nav>${btn('জারা ড্রাইভ অফার',"set('type','drive')")}${btn('রেগুলার প্যাক',"set('type','regular')")}</nav><nav>${Object.keys(OPS).map(o=>btn(OPS[o],`set('op','${o}')`)).join('')}</nav><nav>${Object.keys(CATS).map(c=>btn(CATS[c],`set('cat','${c}')`)).join('')}</nav>${inp('s','প্যাক খুঁজুন','oninput="set(\'q\',this.value)"')}<div id="pk"></div>`}
+if(v=='top')h+=`<div class="c">${inp('ph','01XXXXXXXXX','inputmode="numeric" oninput="detect(this.value)"')}<div id="od"></div>${inp('am','পরিমাণ','type="number"')}${[20,30,50,100].map(a=>btn('৳'+a,`am.value=${a}`)).join(' ')}<br>${btn('পরবর্তী','topup()')}</div>`;
+if(v=='add'){const r=await q(db.from('add_money').select().eq('user_id',user.id).order('created_at',{ascending:false}));h+=`<div class="c">নগদ পার্সোনাল নম্বরে টাকা পাঠান: <b>01410743140</b><br>PIN বা OTP কাউকে দেবেন না।<select id="wl">${opt({main:'মেইন ব্যালেন্স',drive:'ড্রাইভ ব্যালেন্স'})}</select>${inp('am','পরিমাণ','type="number"')}${inp('tx','নগদ ট্রানজেকশন আইডি')}${inp('rf','পেমেন্ট রেফারেন্স')}${btn('অনুরোধ পাঠান','addMoney()')}</div>`+r.map(m=>`<div class="c">৳${m.amount}, ${esc(m.txn_id)}: ${ST[m.status]}</div>`).join('')}
+if(v=='hist'){const r=await q(db.from('orders').select('id,phone,operator,name,source,validity,amount,wallet,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}));h+=r.map(o=>card(o)).join('')||'<p>এখনো কোনো অর্ডার নেই।</p>'}
+if(v=='adm'&&admin){const o=await q(db.from('orders').select('id,phone,operator,name,source,validity,amount,wallet,status,created_at').eq('status','processing').order('created_at')),m=await q(db.from('add_money').select().eq('status','pending')),p=await q(db.from('packages').select().order('id'));
+h+='<h3>প্রসেসিং অর্ডার</h3>'+o.map(x=>card(x,btn('সম্পন্ন',`act('finish_order','${x.id}',true)`)+btn('ব্যর্থ ও রিফান্ড',`act('finish_order','${x.id}',false)`))).join('')+'<h3>অ্যাড মানি অনুরোধ</h3>'+m.map(x=>`<div class="c">৳${x.amount} (${x.wallet}) TxnID: ${esc(x.txn_id)}, রেফ: ${esc(x.ref)}<br>${btn('অনুমোদন',`act('review_money','${x.id}',true)`)} ${btn('বাতিল',`act('review_money','${x.id}',false)`)}</div>`).join('')+`<h3>প্যাকেজ তালিকা আমদানি</h3><textarea id="im" rows="5" placeholder="অফার তালিকা পুরোটা পেস্ট করুন"></textarea>${btn('আমদানি করুন','imp()')}<h3>প্যাকেজ (${p.length})</h3>`+p.map(x=>`<div class="c">${x.operator} ${x.type}: ${esc(x.name)}${x.validity?'':' (মেয়াদ যাচাই করুন)'}<br>ক্রয় ৳${x.buy_price}, বিক্রয় ৳${x.sell_price??'—'}, লাভ ৳${x.profit??'—'}<br>${btn('দাম',`price(${x.id},${x.sell_price??x.buy_price})`)} ${btn(x.active?'বন্ধ করুন':'চালু করুন',`edit(${x.id},{active:${!x.active}})`)} ${btn('মুছুন',`del(${x.id})`)}</div>`).join('')}
+app.innerHTML=h;if(v=='home')draw()}
+const card=(o,x='')=>`<div class="c"><b>${esc(o.name)}</b> ৳${o.amount}<br>${o.phone} ${o.operator??''}, ${o.source}, ${esc(o.validity)}, ${o.wallet}<br>${new Date(o.created_at).toLocaleString('bn-BD')}, ${ST[o.status]}<br><small>${o.id}</small><br>${x}</div>`;
+function set(k,v){f[k]=v;draw()}
+function draw(){document.getElementById('pk').innerHTML=list.filter(p=>p.type==f.type&&p.operator==f.op&&(f.cat=='all'||p.category==f.cat)&&p.name.includes(f.q)).map(p=>`<div class="c"><b>${esc(p.name)}</b><br>৳${p.sell_price} ${btn('কিনুন',`buy(${p.id})`)}</div>`).join('')||'<p>এই বিভাগে এখন কোনো প্যাক নেই।</p>'}
+const order=(a)=>once(async()=>{await q(db.rpc('buy',{p_key:crypto.randomUUID(),...a}));alert('অর্ডার প্রসেসিং-এ আছে');await go('hist')});
+function buy(id){const p=list.find(x=>x.id==id),ph=prompt(p.name+' ৳'+p.sell_price+'\nমোবাইল নম্বর দিন');if(ph&&confirm(ph+' নম্বরে অর্ডার করবেন?'))order({p_phone:ph,p_pkg:id})}
+function detect(n){od.textContent={'017':'গ্রামীণফোন','013':'গ্রামীণফোন','018':'রবি','016':'এয়ারটেল','019':'বাংলালিংক','014':'বাংলালিংক','015':'টেলিটক'}[n.slice(0,3)]||''}
+function topup(){const p=$('ph'),a=+$('am');if(confirm(p+' নম্বরে ৳'+a+' রিচার্জ?'))order({p_phone:p,p_amount:a})}
+const addMoney=()=>once(async()=>{await q(db.from('add_money').insert({wallet:$('wl'),amount:+$('am'),txn_id:$('tx').toUpperCase(),ref:$('rf')}));await go('add')});
+const act=(fn,id,ok)=>confirm('নিশ্চিত?')&&once(async()=>{await q(db.rpc(fn,{p_id:id,p_ok:ok}));await go('adm')});
+async function edit(id,v){await q(db.from('packages').update(v).eq('id',id));go('adm')}
+function price(id,d){const n=+prompt('বিক্রয় মূল্য',d);if(n>0)edit(id,{sell_price:n})}
+async function del(id){if(confirm('মুছবেন?')){await q(db.from('packages').delete().eq('id',id));go('adm')}}
+function parse(t){let op,type,out=[];for(let l of t.split('\n')){l=l.trim();if(!l.startsWith('•')){if(/গ্রামীণফোন|\[GP/.test(l))op='GP';if(/\(Robi\)|\[Robi/.test(l))op='Robi';if(l.includes('(Airtel)'))op='Airtel';if(l.includes('(Banglalink)'))op='Banglalink';if(l.includes('(Teletalk)'))op='Teletalk';if(l.includes('ড্রাইভ'))type='drive';if(l.includes('রেগুলার')&&!l.includes('ড্রাইভ ও'))type='regular';continue}
+const i=l.lastIndexOf('৳');if(i<0||!op)continue;const name=l.slice(1,i).replace(/[\s:—]+$/,'').trim(),buy=+l.slice(i+1).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^0-9.]/g,'');
+const data=/জিবি|এমবি|টিবি|ইন্টারনেট/.test(name),min=name.includes('মিনিট');
+out.push({operator:op,type,name,buy_price:buy,sell_price:buy+(buy<50?2:buy<500?5:10),validity:name.match(/আনলিমিটেড ভ্যালিডিটি|[০-৯]+\s*(দিন|ঘণ্টা|বছর)/g)?.pop()??null,category:data&&min?'combo':min?'min':'net'})}return out}
+const imp=()=>once(async()=>{const r=parse($('im'));if(!confirm(r.length+'টি প্যাক আমদানি করবেন?'))return;await q(db.from('packages').upsert(r,{onConflict:'operator,type,name,buy_price',ignoreDuplicates:true}));await go('adm')});
+start();
+</script></html>
