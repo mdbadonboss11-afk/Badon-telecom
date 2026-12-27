@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zara Telecom</title>
+<style>
+:root{--green:#075b43;--deep:#063d30;--gold:#e4b85c;--bg:#f3f7f5;--ink:#18352c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--deep),#087452);color:white;padding:22px max(18px,calc((100% - 1120px)/2));}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:26px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--gold)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}nav button,.btn{border:0;border-radius:12px;padding:10px 15px;font-weight:700;cursor:pointer}nav button{background:#ffffff1c;color:white}nav button.active{background:var(--gold);color:#26352d}
+main{max-width:1120px;margin:22px auto;padding:0 16px}.hero{background:linear-gradient(115deg,#0b6a4c,#0b8a62);color:white;border-radius:22px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px #063d3018}.hero h1{margin:0 0 7px;font-size:clamp(24px,4vw,36px)}.hero p{margin:0;color:#e0f3eb}
+.wallets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.wallet{background:white;border:1px solid #e1ebe6;border-radius:16px;padding:16px}.wallet small{color:#678176}.wallet strong{display:block;font-size:25px;margin-top:5px}
+.toolbar{background:white;padding:16px;border-radius:18px;border:1px solid #e2ebe6;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:16px 0}
+input,select{width:100%;padding:12px;border:1px solid #d6e3dc;border-radius:11px;background:#fff;font:inherit;color:var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{border:1px solid #d8e5de;background:white;color:var(--green);border-radius:999px;padding:9px 14px;cursor:pointer;font-weight:700}.tabs button.active{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:13px}.card{background:white;border:1px solid #e1eae5;border-radius:17px;padding:16px;box-shadow:0 4px 15px #153d2a08}.tag{display:inline-block;background:#e8f5ef;color:#08704f;border-radius:30px;padding:4px 9px;font-size:12px;font-weight:750}.card h3{font-size:17px;line-height:1.45;margin:12px 0 8px}.meta{font-size:13px;color:#698075;line-height:1.8}.price{font-size:23px;font-weight:850;color:var(--green);margin:9px 0}.buy{width:100%;background:var(--green);color:white;padding:11px;border-radius:11px;border:0;font-weight:750;cursor:pointer}.buy:disabled{opacity:.55;cursor:not-allowed}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 12px}.sectionhead h2{margin:0;font-size:21px}.note{background:#fff8e8;border:1px solid #f1dfb4;padding:13px 15px;border-radius:13px;color:#6b5526;font-size:14px;line-height:1.7;margin:16px 0}
+footer{text-align:center;color:#789087;padding:28px 12px;font-size:13px}
+.admin{display:none;background:white;border:1px solid #dce8e1;border-radius:18px;padding:16px;margin:18px 0}.admin.show{display:block}.adminrow{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0}
+@media(max-width:650px){.toolbar{grid-template-columns:1fr}.wallets{grid-template-columns:1fr 1fr}.brand{font-size:23px}.adminrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">ZARA <span>TELECOM</span></div><div>বাংলাদেশের প্যাকেজ শপ</div></div>
+<nav><button class="active" onclick="showSection('drive',this)">Zara Drive Offer</button><button onclick="showSection('regular',this)">Regular Pack</button><button onclick="showSection('topup',this)">Mobile Topup</button><button onclick="toggleAdmin()">Admin</button></nav></header>
+<main>
+<section class="hero"><h1>আপনার পছন্দের প্যাকেজ, এক জায়গায়</h1><p>ইন্টারনেট, মিনিট ও বান্ডেল অফার খুঁজুন সহজেই।</p></section>
+<div class="wallets"><div class="wallet"><small>Main Balance</small><strong>৳ ০.০০</strong><small>Regular Pack ও Topup</small></div><div class="wallet"><small>Drive Balance</small><strong>৳ ০.০০</strong><small>Zara Drive Offer</small></div></div>
+<div class="sectionhead"><h2 id="sectionTitle">Zara Drive Offer</h2><span id="count" class="tag">প্যাকেজ তালিকা</span></div>
+<div class="toolbar"><input id="search" placeholder="প্যাকেজ খুঁজুন..." oninput="render()"><select id="operator" onchange="render()"><option value="">সব অপারেটর</option><option>গ্রামীণফোন</option><option>রবি</option><option>এয়ারটেল</option><option>বাংলালিংক</option><option>টেলিটক</option></select><select id="category" onchange="render()"><option value="">সব ক্যাটাগরি</option><option>ইন্টারনেট প্যাক</option><option>মিনিট প্যাক</option><option>মিনিট + ইন্টারনেট প্যাক</option><option>সব প্যাক একসাথে</option><option>বান্ডেল অফার</option><option>কল রেট অফার</option><option>অন্যান্য</option></select></div>
+<div class="tabs" id="operators"></div>
+<div id="cards" class="grid"></div>
+<section id="topup" style="display:none"><div class="card"><h3>মোবাইল টপআপ</h3><p class="meta">টপআপের জন্য Main Balance ব্যবহার হবে।</p><input id="mobile" placeholder="মোবাইল নম্বর (01XXXXXXXXX)" maxlength="11"><input id="amount" type="number" min="20" placeholder="টাকার পরিমাণ" style="margin-top:10px"><p><button class="buy" onclick="alert('টপআপ সার্ভার/API সংযুক্ত না থাকায় এখন অর্ডার করা যাচ্ছে না।')">টপআপ করুন</button></p></div></section>
+<section class="admin" id="admin"><h3>অ্যাডমিন: প্যাকেজ যোগ করুন (এই ব্রাউজারে অস্থায়ী)</h3><div class="adminrow"><input id="newop" placeholder="অপারেটর"><input id="newcat" placeholder="ক্যাটাগরি"><input id="newname" placeholder="প্যাকেজের নাম"><input id="newprice" type="number" placeholder="বিক্রয় মূল্য"></div><button class="buy" onclick="addPackage()">প্যাকেজ যোগ করুন</button><p class="meta">এটি শুধু এই ডেমো পেজে কাজ করে; নিরাপদ লগইন/ডেটাবেস নয়।</p></section>
+<div class="note"><b>গুরুত্বপূর্ণ:</b> এটি ওয়েবসাইটের প্রাথমিক ফ্রন্টএন্ড। বাস্তব ব্যালেন্স, Nagad পেমেন্ট যাচাই, অর্ডার প্রসেসিং, অ্যাডমিন অনুমোদন ও রিচার্জ চালু করতে সার্ভার ও ডেটাবেস সংযোগ প্রয়োজন। কোনো পেমেন্ট বা রিচার্জ এখানে স্বয়ংক্রিয়ভাবে সম্পন্ন হয় না।</div>
+</main><footer>© Zara Telecom · WhatsApp Support: +8801410743140</footer>
+<script>
+const packages = [
+{op:"গ্রামীণফোন",type:"drive",cat:"ইন্টারনেট প্যাক",name:"৫০ জিবি — ৩০ দিন (গিফট প্যাক, সবাই পাবে)",price:610},
+{op:"গ্রামীণফোন",type:"drive",cat:"মিনিট প্যাক",name:"১০০০ মিনিট — ৩০ দিন (গিফট প্যাক, সবাই পাবে)",price:600},
+{op:"গ্রামীণফোন",type:"drive",cat:"মিনিট + ইন্টারনেট প্যাক",name:"৫০ জিবি + ৫০০ মিনিট — ৩০ দিন (ফ্যামিলি প্যাক)",price:590},
+{op:"গ্রামীণফোন",type:"drive",cat:"মিনিট প্যাক",name:"৬৩৯ টাকায় ১০২০ মিনিট — ৩০ দিন",price:586,original:639},
+{op:"গ্রামীণফোন",type:"drive",cat:"ইন্টারনেট প্যাক",name:"৭৯৯ টাকায় ৩৫/৪৫/৭০ জিবি + ৬০০ মিনিট — ৩০ দিন",price:630,original:799},
+{op:"গ্রামীণফোন",type:"drive",cat:"মিনিট + ইন্টারনেট প্যাক",name:"২০ জিবি + ৫০০ মিনিট — ৩০ দিন (গিফট প্যাক)",price:615},
+{op:"গ্রামীণফোন",type:"drive",cat:"ইন্টারনেট প্যাক",name:"১৯৮ টাকায় ১৫ জিবি — ৭ দিন",price:189,original:198},
+{op:"গ্রামীণফোন",type:"drive",cat:"মিনিট প্যাক",name:"২০০ মিনিট — ৩০ দিন (গিফট প্যাক)",price:185},
+{op:"গ্রামীণফোন",type:"drive",cat:"ইন্টারনেট প্যাক",name:"২৪৯ টাকায় ৫০ জিবি — ৭ দিন",price:237,original:249},
+{op:"রবি",type:"drive",cat:"মিনিট প্যাক",name:"৩০০ মিনিট — ৩০ দিন (ফ্যামিলি প্যাক)",price:215},
+{op:"রবি",type:"drive",cat:"মিনিট প্যাক",name:"২০০ মিনিট — ৩০ দিন (গিফট প্যাক)",price:190},
+{op:"রবি",type:"drive",cat:"মিনিট প্যাক",name:"১৫৯ টাকায় ২৫০ মিনিট — ৭ দিন",price:154,original:159},
+{op:"রবি",type:"drive",cat:"ইন্টারনেট প্যাক",name:"২২৮ টাকায় ৩০ জিবি — ৭ দিন",price:223,original:228},
+{op:"রবি",type:"drive",cat:"মিনিট + ইন্টারনেট প্যাক",name:"২৪৯ টাকায় ২০ জিবি + ২০০ মিনিট — ৭ দিন",price:237,original:249},
+{op:"রবি",type:"drive",cat:"মিনিট প্যাক",name:"২৩৯ টাকায় ২৮০ মিনিট — ৩০ দিন",price:224,original:239},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট প্যাক",name:"১৫৯ টাকায় ২৫০ মিনিট — ১০ দিন",price:149,original:159},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট প্যাক",name:"১৩৯ টাকায় ২২০ মিনিট — ৭ দিন",price:134,original:139},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট প্যাক",name:"১২৯ টাকায় ১৮০ মিনিট — ৭ দিন",price:124,original:129},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট + ইন্টারনেট প্যাক",name:"১৯৯ টাকায় ১০ জিবি + ১৫০ মিনিট — ৭ দিন",price:189,original:199},
+{op:"এয়ারটেল",type:"drive",cat:"ইন্টারনেট প্যাক",name:"২২৮ টাকায় ৩০ জিবি — ১০ দিন",price:221,original:228},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট প্যাক",name:"২৬৯ টাকায় ৩৫০ মিনিট — ৩০ দিন",price:259,original:269},
+{op:"এয়ারটেল",type:"drive",cat:"মিনিট + ইন্টারনেট প্যাক",name:"৩২৯ টাকায় ৫০০ মিনিট — ৩০ দিন",price:314,original:329},
+{op:"বাংলালিংক",type:"drive",cat:"ইন্টারনেট প্যাক",name:"প্যাকেজের নাম আংশিক কাটা — ২৪৯ টাকা",price:237,original:249},
+{op:"বাংলালিংক",type:"drive",cat:"ইন্টারনেট প্যাক",name:"২৪৮ টাকায় ২০ জিবি — ৭ দিন",price:233,original:248},
+{op:"বাংলালিংক",type:"drive",cat:"মিনিট প্যাক",name:"২৪৭ টাকায় ৩০০ মিনিট — ৩০ দিন",price:239,original:247},
+{op:"বাংলালিংক",type:"drive",cat:"ইন্টারনেট প্যাক",name:"১৯৯ টাকায় ১২ জিবি — ৭ দিন",price:195,original:199},
+{op:"টেলিটক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"১০০ এমবি — ৭ দিন",price:11},
+{op:"টেলিটক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"১ জিবি — ২ দিন",price:13},
+{op:"টেলিটক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"১ জিবি — ৭ দিন",price:22},
+{op:"টেলিটক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"৫০০ এমবি — ৩০ দিন",price:37},
+{op:"টেলিটক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"১০ জিবি — ৩০ দিন",price:226},
+{op:"টেলিটক",type:"regular",cat:"মিনিট প্যাক",name:"৫৩ মিনিট",price:34},
+{op:"টেলিটক",type:"regular",cat:"মিনিট প্যাক",name:"৭৫ মিনিট",price:49},
+{op:"টেলিটক",type:"regular",cat:"মিনিট প্যাক",name:"১০৮ মিনিট",price:69},
+{op:"টেলিটক",type:"regular",cat:"বান্ডেল অফার",name:"১ জিবি + ২৫ মিনিট + ১০ SMS",price:39},
+{op:"টেলিটক",type:"regular",cat:"বান্ডেল অফার",name:"৫ জিবি + ২৫০ মিনিট + ৫০ SMS",price:167},
+{op:"বাংলালিংক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"২ জিবি — ৩ দিন",price:98.50,original:99},
+{op:"বাংলালিংক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"১০ জিবি — ৩ দিন",price:118.40,original:119},
+{op:"বাংলালিংক",type:"regular",cat:"ইন্টারনেট প্যাক",name:"২০ জিবি — ৭ দিন",price:198,original:199},
+{op:"বাংলালিংক",type:"regular",cat:"মিনিট প্যাক",name:"৪৫ মিনিট — ৩ দিন",price:28.85,original:29},
+{op:"বাংলালিংক",type:"regular",cat:"মিনিট প্যাক",name:"২৫০ মিনিট — ৩০ দিন",price:245.76,original:247},
+{op:"বাংলালিংক",type:"regular",cat:"বান্ডেল অফার",name:"২০ জিবি + ২০০ মিনিট — ৭ দিন",price:296.51,original:298},
+{op:"বাংলালিংক",type:"regular",cat:"কল রেট অফার",name:"৯৯ পয়সা/মিনিট — ৩০ দিন",price:47.76,original:48},
+{op:"বাংলালিংক",type:"regular",cat:"অন্যান্য",name:"রোমিং ৩০০ এমবি — ১ দিন",price:193.03,original:194}
+];
+let section="drive", opFilter="";
+function showSection(s,b){section=s;document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("sectionTitle").textContent=s==="drive"?"Zara Drive Offer":s==="regular"?"Regular Pack":"Mobile Topup";document.querySelector(".toolbar").style.display=s==="topup"?"none":"grid";document.getElementById("operators").style.display=s==="topup"?"none":"flex";document.getElementById("cards").style.display=s==="topup"?"none":"grid";document.getElementById("topup").style.display=s==="topup"?"block":"none";render()}
+function render(){let q=document.getElementById("search").value.toLowerCase(),o=document.getElementById("operator").value,c=document.getElementById("category").value;let arr=packages.filter(p=>p.type===section&&(!o||p.op===o)&&(!opFilter||p.op===opFilter)&&(!c||p.cat===c)&&(`${p.name} ${p.op} ${p.cat}`).toLowerCase().includes(q));document.getElementById("count").textContent=arr.length+"টি দেখানো হচ্ছে";document.getElementById("cards").innerHTML=arr.map(p=>`<article class="card"><span class="tag">${p.op} · ${p.cat}</span><h3>${p.name}</h3><div class="meta">${p.original?`মূল মূল্য: ৳${p.original} · `:""}${p.original?`ছাড়: ৳${(p.original-p.price).toFixed(2)}`:"মূল্য তালিকা অনুযায়ী"}</div><div class="price">৳ ${p.price}</div><button class="buy" onclick="alert('অর্ডার করতে লগইন ও নিরাপদ সার্ভার সংযোগ প্রয়োজন।')">অর্ডার করুন</button></article>`).join("")||'<div class="card">এই ফিল্টারে কোনো প্যাকেজ পাওয়া যায়নি।</div>'}
+function toggleAdmin(){document.getElementById("admin").classList.toggle("show")}
+function addPackage(){let op=document.getElementById("newop").value,cat=document.getElementById("newcat").value,name=document.getElementById("newname").value,price=Number(document.getElementById("newprice").value);if(!op||!cat||!name||!price){alert("সব ঘর পূরণ করুন");return}packages.push({op,cat,name,price,type:section});render();alert("এই পেজে প্যাকেজ যোগ হয়েছে। স্থায়ীভাবে সংরক্ষিত নয়।")}
+render();
+</script>
+</body></html>
